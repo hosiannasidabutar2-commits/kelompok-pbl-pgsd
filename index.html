@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pemilihan Kelompok PBL</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f8f4ed;
+      color: #493b30;
+      min-height: 100vh;
+      padding: 25px 16px;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 35px 15px 28px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #eee1ce;
+      color: #876846;
+      padding: 7px 15px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(27px, 6vw, 40px);
+      color: #765638;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      color: #8b7b6c;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .notice {
+      background: #fff;
+      border: 1px solid #eee2d2;
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      font-size: 13px;
+      color: #806c58;
+      margin-bottom: 22px;
+    }
+
+    .groups {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .group-card {
+      background: white;
+      border: 2px solid #eee5d9;
+      border-radius: 18px;
+      padding: 22px 17px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .group-card:hover:not(.full) {
+      border-color: #b8956c;
+      transform: translateY(-3px);
+    }
+
+    .group-card.selected {
+      border-color: #a57c50;
+      background: #fffaf2;
+    }
+
+    .group-card.full {
+      opacity: .55;
+      cursor: not-allowed;
+      background: #f0ece6;
+    }
+
+    .group-number {
+      color: #9b7955;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .group-card h2 {
+      font-size: 21px;
+      margin: 8px 0;
+      color: #644b34;
+    }
+
+    .count {
+      color: #927e6b;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .progress {
+      background: #eee9e1;
+      height: 7px;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #b7956d;
+      border-radius: 20px;
+      transition: width .3s;
+    }
+
+    .member-list {
+      list-style: none;
+      font-size: 12px;
+      color: #7d6b59;
+      line-height: 1.8;
+      min-height: 25px;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #e9f1e5;
+      color: #56734c;
+      margin-top: 12px;
+    }
+
+    .full .status {
+      background: #f4e5e0;
+      color: #a15e4f;
+    }
+
+    .panel {
+      display: none;
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      margin-top: 25px;
+      border: 1px solid #eee2d2;
+    }
+
+    .panel h2 {
+      color: #765638;
+      margin-bottom: 10px;
+    }
+
+    .panel p {
+      color: #8b7b6c;
+      font-size: 13px;
+      margin-bottom: 17px;
+      line-height: 1.5;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd0bd;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 13px;
+    }
+
+    input:focus {
+      border-color: #a57c50;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary {
+      width: 100%;
+      background: #856443;
+      color: white;
+    }
+
+    .primary:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .secondary {
+      background: #eee6dc;
+      color: #72573c;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .success {
+      display: none;
+      text-align: center;
+      padding: 35px 22px;
+      margin-top: 25px;
+      border-radius: 20px;
+      background: white;
+      border: 1px solid #eee2d2;
+    }
+
+    .success .emoji {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .success h2 {
+      font-size: 28px;
+      color: #765638;
+      margin-bottom: 10px;
+    }
+
+    .success p {
+      color: #897967;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .task-link {
+      display: block;
+      margin-top: 22px;
+      background: #856443;
+      color: white;
+      text-decoration: none;
+      padding: 15px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .task-link:hover {
+      background: #6f5033;
+    }
+
+    .message {
+      font-size: 13px;
+      color: #a15e4f;
+      margin: 10px 0;
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      color: #a39484;
+      font-size: 11px;
+      margin-top: 35px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 480px) {
+      .groups {
+        grid-template-columns: 1fr;
+      }
+
+      .group-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <div class="tag">PBL • PEMBELAJARAN KELOMPOK</div>
+      <h1>Pilih Kelompokmu!</h1>
+      <p>
+        Silakan pilih salah satu kelompok yang tersedia.<br>
+        Setiap kelompok hanya dapat diisi oleh 5 anggota.
+      </p>
+    </header>
+
+    <div class="notice" id="connection">
+      Menghubungkan ke database...
+    </div>
+
+    <div class="groups" id="groups"></div>
+
+    <section class="panel" id="formPanel">
+      <h2 id="selectedTitle">Kelompok 1</h2>
+      <p>Masukkan nama lengkapmu untuk bergabung dengan kelompok ini.</p>
+
+      <input
+        type="text"
+        id="studentName"
+        placeholder="Masukkan nama lengkap..."
+        maxlength="50"
+        autocomplete="name"
+      >
+
+      <div class="message" id="message"></div>
+
+      <button class="primary" id="joinButton" onclick="joinGroup()">
+        GABUNG KE KELOMPOK
+      </button>
+
+      <button class="secondary" onclick="cancelSelection()">
+        Kembali
+      </button>
+    </section>
+
+    <section class="success" id="successPanel">
+      <div class="emoji">🎉</div>
+      <h2>Selamat Bekerja!</h2>
+      <p id="successText"></p>
+      <a class="task-link" id="taskLink"
+         href="#" target="_blank" rel="noopener noreferrer">
+        BUKA TUGAS SEKARANG ↗
+      </a>
+    </section>
+
+    <footer>
+      WEBSITE PEMILIHAN KELOMPOK<br>
+      Selamat berdiskusi dan bekerja sama!
+    </footer>
+
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // KONFIGURASI FIREBASE
+    const firebaseConfig = {
+      apiKey: "AIzaSyBkj-EjgC8oRUNlAQLQwSjBzwVXSez6w6E",
+      authDomain: "kelompok-pbl-pgsd.firebaseapp.com",
+      databaseURL: "https://kelompok-pbl-pgsd-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "kelompok-pbl-pgsd",
+      storageBucket: "kelompok-pbl-pgsd.firebasestorage.app",
+      messagingSenderId: "951698847167",
+      appId: "1:951698847167:web:562b33ebcd07113839dd0a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    const links = {
+      group1: "https://view.genially.com/6b1034fd0b42a17b40b43262",
+      group2: "https://view.genially.com/6b103e2cddc3a709477a03a5",
+      group3: "https://view.genially.com/6b10442d0185de165e2f7eec",
+      group4: "https://view.genially.com/6b104514f5ef285647b58dee"
+    };
+
+    const groupNames = {
+      group1: "Kelompok 1",
+      group2: "Kelompok 2",
+      group3: "Kelompok 3",
+      group4: "Kelompok 4"
+    };
+
+    const groupIds = ["group1", "group2", "group3", "group4"];
+    const slotIds = ["1", "2", "3", "4", "5"];
+
+    let currentUser = null;
+    let selectedGroup = null;
+    let groupData = {};
+    let busy = false;
+
+    // LOGIN ANONIM
+    auth.onAuthStateChanged(async user => {
+      if (user) {
+        currentUser = user;
+        listenToGroups();
+      } else {
+        try {
+          await auth.signInAnonymously();
+        } catch (error) {
+          document.getElementById("connection").textContent =
+            "Gagal login: " + error.message;
+        }
+      }
+    });
+
+    // MENDENGARKAN PERUBAHAN DATA
+    function listenToGroups() {
+      db.ref("groups").on("value", snapshot => {
+        groupData = snapshot.val() || {};
+        renderGroups();
+        document.getElementById("connection").textContent =
+          "✓ Terhubung! Data anggota diperbarui secara langsung.";
+      }, error => {
+        document.getElementById("connection").textContent =
+          "Gagal membaca database: " + error.message;
+      });
+    }
+
+    function getMembers(groupId) {
+      const slots = groupData[groupId]?.slots || {};
+      return slotIds
+        .map(id => slots[id])
+        .filter(member => member && member.uid && member.name);
+    }
+
+    // MENAMPILKAN KARTU KELOMPOK
+    function renderGroups() {
+      const container = document.getElementById("groups");
+      container.innerHTML = "";
+
+      groupIds.forEach(groupId => {
+        const members = getMembers(groupId);
+        const count = members.length;
+        const full = count >= 5;
+
+        const card = document.createElement("div");
+        card.className = "group-card" +
+          (full ? " full" : "") +
+          (selectedGroup === groupId ? " selected" : "");
+
+        card.onclick = () => {
+          if (!full && !busy) selectGroup(groupId);
+        };
+
+        const number = document.createElement("div");
+        number.className = "group-number";
+        number.textContent = "PILIHAN KELOMPOK";
+
+        const title = document.createElement("h2");
+        title.textContent = groupNames[groupId];
+
+        const countText = document.createElement("div");
+        countText.className = "count";
+        countText.textContent = count + " / 5 anggota";
+
+        const progress = document.createElement("div");
+        progress.className = "progress";
+
+        const bar = document.createElement("div");
+        bar.className = "progress-bar";
+        bar.style.width = (count * 20) + "%";
+        progress.appendChild(bar);
+
+        const list = document.createElement("ul");
+        list.className = "member-list";
+
+        if (members.length) {
+          members.forEach(member => {
+            const li = document.createElement("li");
+            li.textContent = "• " + member.name;
+            list.appendChild(li);
+          });
+        } else {
+          const li = document.createElement("li");
+          li.textContent = "Belum ada anggota";
+          list.appendChild(li);
+        }
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = full ? "Kelompok Penuh" : "Masih Tersedia";
+
+        card.append(number, title, countText, progress, list, status);
+        container.appendChild(card);
+      });
+    }
+
+    // MEMILIH KELOMPOK
+    function selectGroup(groupId) {
+      if (getMembers(groupId).length >= 5) return;
+
+      selectedGroup = groupId;
+
+      document.getElementById("selectedTitle").textContent =
+        groupNames[groupId];
+
+      document.getElementById("formPanel").style.display = "block";
+      document.getElementById("successPanel").style.display = "none";
+      document.getElementById("message").textContent = "";
+
+      renderGroups();
+
+      document.getElementById("formPanel").scrollIntoView({
+        behavior: "smooth"
+      });
+
+      document.getElementById("studentName").focus();
+    }
+
+    function cancelSelection() {
+      selectedGroup = null;
+      document.getElementById("formPanel").style.display = "none";
+      renderGroups();
+    }
+
+    // MEMERIKSA APAKAH PENGGUNA SUDAH TERDAFTAR
+    async function findExistingMember() {
+      for (const groupId of groupIds) {
+        const snapshot = await db.ref("groups/" + groupId + "/slots").get();
+        const slots = snapshot.val() || {};
+
+        for (const slotId of slotIds) {
+          const member = slots[slotId];
+          if (member && member.uid === currentUser.uid) {
+            return {
+              groupId: groupId,
+              name: member.name
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    // MENDAFTARKAN NAMA
+    async function joinGroup() {
+      if (busy || !currentUser || !selectedGroup) return;
+
+      const nameInput = document.getElementById("studentName");
+      const name = nameInput.value.trim();
+      const message = document.getElementById("message");
+      const button = document.getElementById("joinButton");
+
+      if (name.length < 2) {
+        message.textContent = "Masukkan nama minimal 2 karakter.";
+        return;
+      }
+
+      busy = true;
+      button.disabled = true;
+      button.textContent = "MEMPROSES...";
+      message.textContent = "";
+
+      try {
+        const existing = await findExistingMember();
+
+        if (existing) {
+          showSuccess(existing.groupId, existing.name);
+          return;
+        }
+
+        const slotsRef = db.ref(
+          "groups/" + selectedGroup + "/slots"
+        );
+
+        for (const slotId of slotIds) {
+          const slotRef = slotsRef.child(slotId);
+          const snapshot = await slotRef.get();
+
+          if (!snapshot.exists()) {
+            try {
+              await slotRef.set({
+                uid: currentUser.uid,
+                name: name
+              });
+
+              showSuccess(selectedGroup, name);
+              return;
+
+            } catch (error) {
+              // Slot mungkin sudah diisi pengguna lain.
+              // Coba slot berikutnya.
+              const latest = await slotRef.get();
+              if (latest.exists()) continue;
+              throw error;
+            }
+          }
+        }
+
+        message.textContent =
+          "Maaf, kelompok ini sudah penuh. Silakan pilih kelompok lain.";
+
+      } catch (error) {
+        message.textContent =
+          "Pendaftaran gagal: " + error.message;
+      } finally {
+        busy = false;
+        button.disabled = false;
+        button.textContent = "GABUNG KE KELOMPOK";
+      }
+    }
+
+    // HALAMAN BERHASIL
+    function showSuccess(groupId, name) {
+      document.getElementById("formPanel").style.display = "none";
+      document.getElementById("successPanel").style.display = "block";
+
+      document.getElementById("successText").textContent =
+        "Halo, " + name + "! Kamu sudah terdaftar di " +
+        groupNames[groupId] + ". Selamat berdiskusi dan bekerja sama!";
+
+      document.getElementById("taskLink").href = links[groupId];
+
+      document.getElementById("successPanel").scrollIntoView({
+        behavior: "smooth"
+      });
+    }
+  </script>
+</body>
+</html>
